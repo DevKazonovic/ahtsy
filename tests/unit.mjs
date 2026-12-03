@@ -26,7 +26,7 @@ const settle = async () => {
   for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-const ALL_ON = { enabled: true, filters: { explicit: true, bestSeller: true, instantDownload: true, newest: true }, hideAds: false };
+const ALL_ON = { enabled: true, filters: { explicit: true, bestSeller: true, instantDownload: true, newest: true }, hideAds: false, exportListing: true };
 const ALL = 'explicit=1&is_best_seller=true&instant_download=true&order=date_desc';
 
 let workerSeq = 0;
@@ -139,15 +139,19 @@ check('normalizeSettings keeps explicit false', settingsLib.normalizeSettings({ 
   enabled: true,
   filters: { explicit: false, bestSeller: true, instantDownload: true, newest: true },
   hideAds: false,
+  exportListing: true,
 });
 check('normalizeSettings drops unknown keys', settingsLib.normalizeSettings({ enabled: false, filters: { nope: true } }), {
   enabled: false,
   filters: { explicit: true, bestSeller: true, instantDownload: true, newest: true },
   hideAds: false,
+  exportListing: true,
 });
 check('hideAds defaults off, unlike the URL filters', settingsLib.normalizeSettings({}).hideAds, false);
 check('hideAds survives a round trip', settingsLib.normalizeSettings({ hideAds: true }).hideAds, true);
 check('hideAds only accepts a real true', settingsLib.normalizeSettings({ hideAds: 'yes' }).hideAds, false);
+check('exportListing defaults on', settingsLib.normalizeSettings({}).exportListing, true);
+check('exportListing can be switched off', settingsLib.normalizeSettings({ exportListing: false }).exportListing, false);
 
 check('filterSignature ignores hideAds', etsy.filterSignature({ ...ALL_ON, hideAds: true }), etsy.filterSignature(ALL_ON));
 check('filterSignature tracks the master switch', etsy.filterSignature({ ...ALL_ON, enabled: false }), 'off');
@@ -188,7 +192,7 @@ check('the service worker is a module', manifest.background.type, 'module');
 check('no broad host permissions', manifest.host_permissions, ['*://*.etsy.com/*']);
 
 const contentScripts = manifest.content_scripts || [];
-check('exactly one content script block', contentScripts.length, 1);
+check('two content script blocks, search and listing editor', contentScripts.length, 2);
 check('the content script only reaches Etsy search paths', contentScripts[0].matches, [
   '*://*.etsy.com/search',
   '*://*.etsy.com/search?*',
@@ -199,19 +203,37 @@ check('the content script only reaches Etsy search paths', contentScripts[0].mat
 ]);
 check('the content script runs before the page paints', contentScripts[0].run_at, 'document_start');
 check('the content script stays out of sub-frames', contentScripts[0].all_frames === true, false);
+
+check('the export script only reaches the shop tools area', contentScripts[1].matches, ['*://*.etsy.com/your/shops/*']);
+check('the export script waits for the editor to render', contentScripts[1].run_at, 'document_idle');
+check('the export script stays out of sub-frames', contentScripts[1].all_frames === true, false);
+check(
+  'no content script reaches beyond etsy.com',
+  contentScripts.every((block) => block.matches.every((pattern) => pattern.startsWith('*://*.etsy.com/'))),
+  true
+);
 check(
   'every content script asset exists',
   (
     await Promise.all(
-      [...contentScripts[0].js, ...contentScripts[0].css].map((file) =>
-        readFile(path.join(SRC, file), 'utf8').then(
-          () => true,
-          () => false
+      contentScripts
+        .flatMap((block) => [...(block.js || []), ...(block.css || [])])
+        .map((file) =>
+          readFile(path.join(SRC, file), 'utf8').then(
+            () => true,
+            () => false
+          )
         )
-      )
     )
   ).every(Boolean),
   true
+);
+check(
+  'no content script uses module syntax',
+  (
+    await Promise.all(contentScripts.flatMap((block) => block.js).map((file) => readFile(path.join(SRC, file), 'utf8')))
+  ).some((code) => /^\s*(import|export)\s/m.test(code)),
+  false
 );
 check(
   'the content script carries no import statement, since it is not a module',

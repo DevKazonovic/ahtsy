@@ -24,6 +24,7 @@ const master = document.getElementById('master');
 const masterState = document.getElementById('masterState');
 const filtersList = document.getElementById('filters');
 const hideAds = document.getElementById('hideAds');
+const exportListing = document.getElementById('exportListing');
 const statusBox = document.getElementById('status');
 const statusText = document.getElementById('statusText');
 const applyButton = document.getElementById('apply');
@@ -86,6 +87,9 @@ function render() {
   hideAds.checked = settings.hideAds === true;
   hideAds.disabled = !settings.enabled;
 
+  exportListing.checked = settings.exportListing !== false;
+  exportListing.disabled = !settings.enabled;
+
   renderStatus();
 }
 
@@ -125,6 +129,12 @@ master.addEventListener('change', () => {
 
 hideAds.addEventListener('change', () => {
   settings = { ...settings, hideAds: hideAds.checked };
+  writeSettings(settings);
+  render();
+});
+
+exportListing.addEventListener('change', () => {
+  settings = { ...settings, exportListing: exportListing.checked };
   writeSettings(settings);
   render();
 });

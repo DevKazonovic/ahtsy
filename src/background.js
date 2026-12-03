@@ -29,10 +29,10 @@ async function warmCaches() {
 
 function updateBadge() {
   const [text, color] = !settings?.enabled
-    ? ['OFF', '#6B7280']
+    ? ['OFF', '#6B6A64']
     : noteForVersion(pendingNote)
-      ? ['•', '#4F46E5']
-      : ['', '#6B7280'];
+      ? ['•', '#C6613F']
+      : ['', '#6B6A64'];
   Promise.resolve(chrome.action.setBadgeText({ text })).catch(() => {});
   Promise.resolve(chrome.action.setBadgeBackgroundColor({ color })).catch(() => {});
 }

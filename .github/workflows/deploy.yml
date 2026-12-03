@@ -40,7 +40,7 @@ jobs:
           git show HEAD~1:src/manifest.json > /tmp/prev.json 2>/dev/null || echo '{}' > /tmp/prev.json
           PREV=$(node -p "require('/tmp/prev.json').version || 'none'")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "zip=dist/filter-boost-for-etsy-$VERSION.zip" >> "$GITHUB_OUTPUT"
+          echo "zip=dist/ahtsy-$VERSION.zip" >> "$GITHUB_OUTPUT"
           if [ "$VERSION" != "$PREV" ] || [ "${{ inputs.force }}" = "true" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             echo "::notice::Deploying $VERSION (previous $PREV)"

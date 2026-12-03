@@ -8,13 +8,13 @@ upload package is built by `npm run ext:build` into `../dist/`.
 ### Name
 
 ```text
-Filter Boost for Etsy
+Ahtsy
 ```
 
-### Short description (132 character limit, currently 110)
+### Short description (132 character limit, currently 115)
 
 ```text
-Applies your preferred Etsy search filters automatically on every new search, with one click to turn them off.
+Tools for Etsy sellers: keep your filters on every search, hide promoted listings and export your listings as JSON.
 ```
 
 **Category:** Shopping
@@ -23,10 +23,10 @@ Applies your preferred Etsy search filters automatically on every new search, wi
 ### Detailed description
 
 ```text
-Filter Boost keeps your Etsy searches consistent. Instead of re-picking the same filters every time, it adds them to the URL the moment a new search starts.
+Ahtsy keeps your Etsy searches consistent. Instead of re-picking the same filters every time, it adds them to the URL the moment a new search starts.
 
 WHAT IT DOES
-Every time you start a new Etsy search, Filter Boost adds the filters you chose:
+Every time you start a new Etsy search, Ahtsy adds the filters you chose:
 - Bestseller (is_best_seller=true)
 - Instant download (instant_download=true)
 - Explicit results (explicit=1)
@@ -49,15 +49,17 @@ It runs on Etsy search result pages only, including localised paths such as /de-
 PRIVACY
 No account, no tracking, no analytics, no remote code. The extension does not read the contents of any page and nothing ever leaves your browser. It stores only your own switch settings, synced by Chrome across your devices.
 
-Note: "Explicit results" is Etsy's own search filter. Filter Boost only sets it in the URL, it does not host or display any content itself.
+Note: "Explicit results" is Etsy's own search filter. Ahtsy only sets it in the URL, it does not host or display any content itself.
 
 Not affiliated with, endorsed by or sponsored by Etsy, Inc. Etsy is a trademark of Etsy, Inc.
 ```
 
 ## Graphic assets
 
-Every file is 1280x800 or the stated canvas size, 24-bit PNG with **no alpha channel**, which is what
-the dashboard requires. Promo videos are optional: leave both YouTube fields empty.
+Screenshots and promo tiles are 1280x800 or the stated canvas size, 24-bit PNG with **no alpha
+channel**, which is what the dashboard requires. The store icon is the extension's 128x128 icon: 96x96
+artwork with 16 pixels of transparent padding on each side, as Google's image guidelines ask. Promo
+videos are optional: leave both YouTube fields empty.
 
 The listing page splits these into **Global assets** and **Localized assets**. The item is English
 only, so upload everything under **Global** and leave the localized fields empty. If the form insists
@@ -67,21 +69,22 @@ on a localized screenshot for English, upload the same files there.
 | --- | --- | --- |
 | Store icon | `assets/store-icon-128.png` | 128x128 |
 | Screenshot 1 | `assets/screenshot-1-overview.png` | 1280x800 |
-| Screenshot 2 | `assets/screenshot-2-url.png` | 1280x800 |
-| Screenshot 3 | `assets/screenshot-3-controls.png` | 1280x800 |
-| Screenshot 4 | `assets/screenshot-4-behaviour.png` | 1280x800 |
+| Screenshot 2 | `assets/screenshot-2-filters.png` | 1280x800 |
+| Screenshot 3 | `assets/screenshot-3-promoted.png` | 1280x800 |
+| Screenshot 4 | `assets/screenshot-4-export.png` | 1280x800 |
+| Screenshot 5 | `assets/screenshot-5-privacy.png` | 1280x800 |
 | Small promo tile | `assets/promo-small-440x280.png` | 440x280 |
 | Marquee promo tile | `assets/promo-marquee-1400x560.png` | 1400x560 |
 
-`popup-light.png` and `popup-dark.png` are the raw popup captures the screenshots are built from,
-they are not uploaded anywhere.
+`popup-light.png` is the raw popup capture the screenshots and the marquee tile are built from. It
+is not uploaded anywhere.
 
 ## Privacy practices tab
 
 ### Single purpose description
 
 ```text
-Filter Boost shapes what the user sees in Etsy search results. It applies the user's chosen Etsy search filter parameters to search URLs, and on the results page it hides the listing cards Etsy has itself labelled as promoted. Both are the same single purpose: controlling which Etsy search results the user is shown.
+Ahtsy shapes what the user sees in Etsy search results. It applies the user's chosen Etsy search filter parameters to search URLs, and on the results page it hides the listing cards Etsy has itself labelled as promoted. Both are the same single purpose: controlling which Etsy search results the user is shown.
 ```
 
 ### Permission justifications

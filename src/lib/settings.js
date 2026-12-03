@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
   filters: Object.freeze(Object.fromEntries(FILTERS.map((filter) => [filter.id, true]))),
   hideAds: false,
+  exportListing: true,
 });
 
 export function normalizeSettings(raw) {
@@ -13,7 +14,12 @@ export function normalizeSettings(raw) {
   for (const filter of FILTERS) {
     filters[filter.id] = raw?.filters?.[filter.id] !== false;
   }
-  return { enabled: raw?.enabled !== false, filters, hideAds: raw?.hideAds === true };
+  return {
+    enabled: raw?.enabled !== false,
+    filters,
+    hideAds: raw?.hideAds === true,
+    exportListing: raw?.exportListing !== false,
+  };
 }
 
 export async function readSettings() {

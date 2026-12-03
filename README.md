@@ -1,4 +1,4 @@
-# Filter Boost for Etsy
+# Ahtsy
 
 Chrome extension (Manifest V3) that shapes Etsy search results: it adds a chosen set of filter
 parameters to Etsy search URLs so every new search starts from the same filters, and it can hide the
@@ -101,7 +101,7 @@ test and asset tooling needs it, the extension itself has none).
 npm test              # 85 logic checks against stubbed Chrome APIs
 npm run e2e           # 77 checks in a real Chrome with the extension loaded
 npm run verify        # both suites, then validate and package
-npm run icons         # regenerate src/icons and the opaque 128px store icon
+npm run icons         # regenerate src/icons and the 128px store icon from scripts/icon-svg.js
 npm run assets        # regenerate the localized store screenshots and promo tiles
 npm run build         # validate the package and write dist/*.zip
 ```
@@ -196,9 +196,11 @@ Match patterns are tested against the path **and** the query string, so `/search
 ## Publishing
 
 `store/LISTING.md` holds the copy-paste listing text, permission justifications, data-safety answers
-and reviewer notes. Assets are generated into `store/assets/`, six upload files plus the store icon,
-all 24-bit PNG with no alpha channel because the dashboard rejects alpha. `npm run assets` fails if
-any generated file still carries an alpha channel.
+and reviewer notes. Assets are generated into `store/assets/`, seven upload files plus the store icon.
+The screenshots and promo tiles are 24-bit PNG with no alpha channel because the dashboard rejects
+alpha, and `npm run assets` fails if one still carries an alpha channel. The store icon is the
+extension's 128px icon, which keeps 16 pixels of transparent padding around its 96x96 artwork, as
+Google's image guidelines ask.
 
 ## Licence
 

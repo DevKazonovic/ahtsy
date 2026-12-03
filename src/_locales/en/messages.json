@@ -1,24 +1,24 @@
 {
   "extName": {
-    "message": "Filter Boost for Etsy",
+    "message": "Ahtsy",
     "description": "Extension name shown in the Chrome Web Store and the toolbar."
   },
   "extDescription": {
-    "message": "Shapes Etsy search results: applies your preferred filters on every search and hides promoted listings on the results page.",
+    "message": "Tools for Etsy sellers: keep your filters on every search, hide promoted listings and export your listings as JSON.",
     "description": "Store listing description, 132 characters maximum."
   },
   "commandToggle": {
-    "message": "Turn Filter Boost on or off",
+    "message": "Turn Ahtsy on or off",
     "description": "Keyboard shortcut description."
   },
   "popupTitle": {
-    "message": "Filter Boost for Etsy"
+    "message": "Ahtsy"
   },
   "popupSubtitle": {
-    "message": "Runs on Etsy search results only."
+    "message": "Etsy search and your listing editor."
   },
   "masterLabel": {
-    "message": "Filter Boost"
+    "message": "Ahtsy"
   },
   "masterOn": {
     "message": "On for Etsy search"
@@ -37,6 +37,27 @@
   },
   "hideAdsMeta": {
     "message": "Cards Etsy labels as ads"
+  },
+  "exportListingLabel": {
+    "message": "Export listing button"
+  },
+  "exportListingMeta": {
+    "message": "On your own listing editor"
+  },
+  "exportLabel": {
+    "message": "Export"
+  },
+  "exportTitle": {
+    "message": "Download this listing as JSON"
+  },
+  "exportDone": {
+    "message": "Saved"
+  },
+  "exportEmpty": {
+    "message": "Nothing to export"
+  },
+  "exportFailed": {
+    "message": "Could not read"
   },
   "filterExplicit": {
     "message": "Explicit results"

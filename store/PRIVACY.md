@@ -1,10 +1,10 @@
-# Privacy policy, Filter Boost for Etsy
+# Privacy policy, Ahtsy
 
 Version 1.2.0
 
 ## The short version
 
-Filter Boost collects nothing. There is no account, no analytics, no tracking, no remote server and no
+Ahtsy collects nothing. There is no account, no analytics, no tracking, no remote server and no
 remote code. Nothing you do in the browser is transmitted anywhere.
 
 ## What the extension stores

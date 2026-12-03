@@ -1,4 +1,6 @@
 import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
@@ -147,11 +149,38 @@ document.getElementById('renew').addEventListener('click', () => {
 </body></html>`;
 }
 
+const EDITOR_PATH = /^\/your\/shops\/[^/]+\/tools\/listings\/(\d+)/;
+const EDITOR_TAGS = ['swimming kickboard', 'swim coach shirt', 'swimmer gift idea'];
+const EDITOR_TITLE = 'Swimming Kickboard Shirt, Swim Coach T-Shirt';
+const EDITOR_DESCRIPTION = 'First line of the description.\n\nSecond paragraph with detail.';
+
+function editorPage(id) {
+  const pills = EDITOR_TAGS.map(
+    (tag) =>
+      `<li class="wt-action-group__item-container"><div class="le-pill le-pill--icon">${tag}<button type="button" aria-label="Delete tag ${tag}" class="wt-btn le-chip-remove"><span>x</span></button></div></li>`
+  ).join('');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>Edit | ${EDITOR_TITLE}</title></head>
+<body>
+<div id="header">
+  <a target="_blank" href="https://www.etsy.com/listing/${id}/swimming-kickboard-shirt-swim-coach-t?ref=edit" title="View this listing on Etsy.com" data-view-on-etsy-button="true" class="wt-btn wt-btn--tertiary">View on Etsy</a>
+</div>
+<textarea name="title" id="listing-title-input" rows="1" class="le-title-field__input">${EDITOR_TITLE}</textarea>
+<textarea name="description" id="listing-description-textarea" rows="6">${EDITOR_DESCRIPTION}</textarea>
+<ul class="wt-list-inline wt-action-group">${pills}<li class="wt-action-group__item-container wt-text-caption">All 13 used</li></ul>
+</body></html>`;
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   res.writeHead(200, { 'content-type': 'text/html' });
   if (SEARCH_PATH.test(url.pathname)) {
     res.end(searchPage(url.searchParams.get('q') || 'mixed'));
+    return;
+  }
+  const editor = EDITOR_PATH.exec(url.pathname);
+  if (editor) {
+    res.end(editorPage(editor[1]));
     return;
   }
   res.end(`<!doctype html><title>stub</title><body>${req.url}</body>`);
@@ -213,8 +242,8 @@ const pageErrors = [];
 
 console.log('--- manifest ---');
 const manifest = await worker.evaluate(() => chrome.runtime.getManifest());
-check('the localized name resolves', manifest.name, 'Filter Boost for Etsy');
-check('the localized description resolves', manifest.description.startsWith('Shapes Etsy search results'), true);
+check('the localized name resolves', manifest.name, 'Ahtsy');
+check('the localized description resolves', manifest.description.startsWith('A toolkit for Etsy'), true);
 check('description fits the store limit', manifest.description.length <= 132, true);
 check('permissions stay minimal', manifest.permissions.sort(), ['storage', 'webNavigation']);
 check('host access is Etsy only', manifest.host_permissions, ['*://*.etsy.com/*']);
@@ -425,7 +454,7 @@ watchPage(popup, pageErrors);
 await popup.goto(popupUrl, { waitUntil: 'domcontentloaded' });
 await sleep(400);
 
-check('the popup title is localized', await popup.$eval('h1', (el) => el.textContent), 'Filter Boost for Etsy');
+check('the popup title is localized', await popup.$eval('h1', (el) => el.textContent), 'Ahtsy');
 check('every filter has its own row', await popup.$$eval('#filters li', (rows) => rows.length), 4);
 check(
   'the rows are labelled and show their param',
@@ -558,6 +587,84 @@ check('dismissing clears the badge', await worker.evaluate(() => chrome.action.g
 await noticePopup.reload({ waitUntil: 'domcontentloaded' });
 await sleep(400);
 check('and it stays dismissed', await noticePopup.$eval('#notice', (el) => el.hidden), true);
+
+console.log('\n--- listing export ---');
+
+const EDITOR_URL = 'http://www.etsy.com/your/shops/PixelHypeStudio/tools/listings/4564552720';
+const downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'filter-boost-downloads-'));
+
+await worker.evaluate(() =>
+  chrome.storage.sync.set({
+    settings: {
+      enabled: true,
+      filters: { explicit: true, bestSeller: true, instantDownload: true, newest: true },
+      hideAds: false,
+      exportListing: true,
+    },
+  })
+);
+await sleep(300);
+
+const editor = await browser.newPage();
+watchPage(editor, pageErrors);
+const downloads = await editor.createCDPSession();
+await downloads.send('Browser.setDownloadBehavior', {
+  behavior: 'allow',
+  downloadPath: downloadDir,
+  eventsEnabled: true,
+});
+
+await editor.goto(EDITOR_URL, { waitUntil: 'domcontentloaded' });
+await sleep(900);
+
+check('the export button is injected on the listing editor', await editor.$eval('#filter-boost-export', (el) => el.textContent), 'Export');
+
+const EXPECTED_LINK = 'https://www.etsy.com/listing/4564552720/swimming-kickboard-shirt-swim-coach-t';
+
+await editor.click('#filter-boost-export');
+let saved = null;
+for (let attempt = 0; attempt < 40; attempt++) {
+  const files = fs.readdirSync(downloadDir).filter((name) => name.endsWith('.json'));
+  if (files.length) {
+    saved = files[0];
+    break;
+  }
+  await sleep(150);
+}
+check('clicking it downloads a file', Boolean(saved), true);
+check('the file is named after the listing', /^etsy-listing-4564552720-\d{4}-\d{2}-\d{2}\.json$/.test(saved || ''), true);
+
+const written = saved ? fs.readFileSync(path.join(downloadDir, saved), 'utf8') : '';
+const parsed = written ? JSON.parse(written) : {};
+
+check('it holds exactly four keys, in order', Object.keys(parsed), ['link', 'title', 'description', 'tags']);
+check('the link is public, without tracking params', parsed.link, EXPECTED_LINK);
+check('the title is carried through', parsed.title, EDITOR_TITLE);
+check('the description keeps its line breaks', parsed.description, EDITOR_DESCRIPTION);
+check('the tags are an array, in page order', parsed.tags, EDITOR_TAGS);
+check('the JSON is indented rather than minified', written.includes('\n  "title"'), true);
+
+const other = await browser.newPage();
+await other.goto('http://www.etsy.com/your/shops/PixelHypeStudio/dashboard', { waitUntil: 'domcontentloaded' });
+await sleep(700);
+check('no button on seller pages that are not a listing editor', await other.$('#filter-boost-export'), null);
+await other.close();
+
+await worker.evaluate(() =>
+  chrome.storage.sync.set({
+    settings: {
+      enabled: true,
+      filters: { explicit: true, bestSeller: true, instantDownload: true, newest: true },
+      hideAds: false,
+      exportListing: false,
+    },
+  })
+);
+await sleep(600);
+check('switching the toggle off removes the button', await editor.$('#filter-boost-export'), null);
+
+await editor.close();
+fs.rmSync(downloadDir, { recursive: true, force: true });
 
 console.log('\n--- runtime health ---');
 check('the service worker logged no errors', workerErrors, []);
