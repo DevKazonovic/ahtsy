@@ -82,6 +82,7 @@ jobs:
           tag_name: v${{ steps.version.outputs.version }}
           files: ${{ steps.version.outputs.zip }}
           generate_release_notes: true
+          overwrite_files: false
 
       - name: Store credentials missing
         if: steps.version.outputs.deploy == 'true' && (env.CWS_CLIENT_ID == '' || env.CWS_PUBLISHER_ID == '')
@@ -91,11 +92,17 @@ jobs:
         if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != '' && env.CWS_PUBLISHER_ID != ''
         id: token
         run: |
-          TOKEN=$(curl -sf -X POST https://oauth2.googleapis.com/token \
+          RESPONSE=$(curl -sS -X POST https://oauth2.googleapis.com/token \
             -d "client_id=$CWS_CLIENT_ID" \
             -d "client_secret=$CWS_CLIENT_SECRET" \
             -d "refresh_token=$CWS_REFRESH_TOKEN" \
-            -d "grant_type=refresh_token" | jq -er .access_token)
+            -d "grant_type=refresh_token")
+          TOKEN=$(echo "$RESPONSE" | jq -r '.access_token // empty' 2>/dev/null || true)
+          if [ -z "$TOKEN" ]; then
+            REASON=$(echo "$RESPONSE" | jq -r '"\(.error // "no error code"): \(.error_description // "no description")"' 2>/dev/null || echo "the response was not JSON")
+            echo "::error::Google refused the store credentials, $REASON"
+            exit 1
+          fi
           echo "::add-mask::$TOKEN"
           echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
 
