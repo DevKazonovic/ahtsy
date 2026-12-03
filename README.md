@@ -198,8 +198,9 @@ Match patterns are tested against the path **and** the query string, so `/search
 
 ## Publishing
 
-`store/LISTING.md` holds the copy-paste listing text, permission justifications, data-safety answers
-and reviewer notes. Assets are generated into `store/assets/`, seven upload files plus the store icon.
+`store/listing.json` holds the dashboard's listing text, privacy answers and test instructions, and
+`npm run cws-listing` fills them into the dashboard as a draft: `store/LISTING.md` says how. Assets
+are generated into `store/assets/`, seven upload files plus the store icon.
 The screenshots and promo tiles are 24-bit PNG with no alpha channel because the dashboard rejects
 alpha, and `npm run assets` fails if one still carries an alpha channel. The store icon is the
 extension's 128px icon, which keeps 16 pixels of transparent padding around its 96x96 artwork, as

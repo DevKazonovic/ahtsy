@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "description": "Ahtsy adds three tools to Etsy: your search filters on every new search, a switch that hides promoted listings, and an Export button for your own listings.\n\nKEEP YOUR SEARCH FILTERS\nEvery time you start a new Etsy search, Ahtsy adds the filters you chose:\n- Bestseller (is_best_seller=true)\n- Instant download (instant_download=true)\n- Explicit results (explicit=1)\n- Newest first (order=date_desc)\n\nEtsy loads the results with its own filter chips already ticked and sorted, exactly as if you had clicked them yourself. Filters are added when a new search term appears, not on every click. Untick one on the results page and it stays unticked until your next search. Anything you put in the URL yourself is never overwritten.\n\nHIDE PROMOTED LISTINGS\nTurn on \"Hide promoted listings\" and the result cards Etsy labels as ads disappear from the search page. A counter on the page says how many were hidden, and one click shows them again. It stays off until you turn it on.\n\nEXPORT YOUR LISTINGS\nOn your own listing in Etsy's listing editor, an Export button sits next to \"View on Etsy\". One click saves the listing's link, title, description and tags as a JSON file on your computer.\n\nCONTROL\n- A master switch in the toolbar popup turns everything off in one click.\n- Each filter, the promoted listings switch and the Export button have their own switch.\n- A keyboard shortcut (Alt+Shift+F by default) toggles Ahtsy without opening the popup.\n- The popup tells you whether the search you are looking at has your filters applied, and can apply them to the current page with one click.\n\nSCOPE\nAhtsy runs on two kinds of Etsy page only: search results, including localised paths such as /de-en/search and category-scoped searches, and your own shop's listing editor. Every other Etsy page and every other website is untouched.\n\nPRIVACY\nNo account, no tracking, no analytics, no remote code and no network requests of its own. Ahtsy reads search results only to find promoted cards, and reads your listing only when you click Export, to write the file on your computer. Nothing it reads is kept or sent anywhere. It stores only your own switch settings, synced by Chrome across your devices.\n\nNote: \"Explicit results\" is Etsy's own search filter. Ahtsy only sets it in the URL, it does not host or display any content itself.\n\nNot affiliated with, endorsed by or sponsored by Etsy, Inc. Etsy is a trademark of Etsy, Inc.",
+    "category": "Shopping",
+    "storeIcon": "assets/store-icon-128.png",
+    "screenshots": [
+      "assets/screenshot-1-overview.png",
+      "assets/screenshot-2-filters.png",
+      "assets/screenshot-3-promoted.png",
+      "assets/screenshot-4-export.png",
+      "assets/screenshot-5-privacy.png"
+    ],
+    "smallPromoTile": "assets/promo-small-440x280.png",
+    "marqueePromoTile": "assets/promo-marquee-1400x560.png"
+  },
+  "privacy": {
+    "singlePurpose": "Ahtsy is a set of tools for working on Etsy, and Etsy is its only focus area. It applies the user's chosen Etsy search filters to new searches, hides the search result cards Etsy itself labels as promoted, and adds an Export button to the seller's own listing editor that saves that listing's text as a JSON file. Every feature acts only on etsy.com pages, and only when the user has it switched on.",
+    "justifications": {
+      "storage": "Stores the user's own switch settings (master on/off, one flag per filter, whether promoted listings are hidden, and whether the Export button is shown) and a per-tab note of the current search term so the extension does not re-apply filters the user has just removed. No browsing data and nothing read from a page is stored.",
+      "webNavigation": "The extension needs to know when a navigation to an Etsy search URL starts so it can add the missing filter parameters before the page loads. Events are restricted to the etsy.com host permission. No other navigation is observed.",
+      "Host permission": "The extension acts only on Etsy search result pages and on the seller's own listing editor under etsy.com/your/shops/. *://*.etsy.com/* is the narrowest pattern that covers etsy.com and its localised subdomains, and no other site is accessed. Two content scripts are each limited by path. The first, on Etsy search result paths, reads the result cards to hide the ones Etsy labels as promoted when the user has switched that on. The second, on the seller's own shop pages, adds an Export button to Etsy's listing editor and, only when the user clicks it, reads that listing's link, title, description and tags and saves them as a JSON file through a normal browser download. Neither script makes network requests, stores what it reads, or interacts with Etsy on the user's behalf."
+    },
+    "dataUsage": ["Website content"],
+    "privacyPolicyUrl": "https://github.com/DevKazonovic/ahtsy/blob/main/store/PRIVACY.md"
+  },
+  "testInstructions": "1. Open https://www.etsy.com/search?q=stickers. The address gets the four filter parameters added.\n2. Click the toolbar icon and turn on Hide promoted listings. Promoted cards hide, and a counter at the bottom left shows them again.\n3. The Export button needs an Etsy seller account: open a listing from Shop Manager, Listings, and click Export next to View on Etsy. It downloads the listing as JSON. Screenshot 4 shows it.\nNothing is sent anywhere."
+}

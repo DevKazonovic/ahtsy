@@ -9,7 +9,7 @@
     "url": "https://github.com/DevKazonovic/ahtsy.git"
   },
   "scripts": {
-    "dev": "node scripts/dev.js",
+    "dev": "node --env-file-if-exists=.env scripts/dev.js",
     "test": "node tests/unit.mjs",
     "e2e": "node tests/e2e.mjs",
     "icons": "node scripts/generate-icons.js",
@@ -18,7 +18,8 @@
     "bump": "node scripts/bump.js",
     "release": "node scripts/bump.js && npm run verify",
     "verify": "npm test && npm run e2e && npm run build",
-    "cws-token": "node scripts/cws-token.js"
+    "cws-token": "node --env-file-if-exists=.env scripts/cws-token.js",
+    "cws-listing": "node --env-file-if-exists=.env scripts/cws-listing.js"
   },
   "devDependencies": {
     "puppeteer": "^23.0.0"
