@@ -243,7 +243,7 @@ const pageErrors = [];
 console.log('--- manifest ---');
 const manifest = await worker.evaluate(() => chrome.runtime.getManifest());
 check('the localized name resolves', manifest.name, 'Ahtsy');
-check('the localized description resolves', manifest.description.startsWith('A toolkit for Etsy'), true);
+check('the localized description resolves', manifest.description.startsWith('Tools for Etsy sellers'), true);
 check('description fits the store limit', manifest.description.length <= 132, true);
 check('permissions stay minimal', manifest.permissions.sort(), ['storage', 'webNavigation']);
 check('host access is Etsy only', manifest.host_permissions, ['*://*.etsy.com/*']);
