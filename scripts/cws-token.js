@@ -108,6 +108,7 @@ async function exchange(clientId, clientSecret, code) {
   console.log(`CWS_CLIENT_ID       ${clientId}`);
   console.log(`CWS_CLIENT_SECRET   ${clientSecret}`);
   console.log(`CWS_REFRESH_TOKEN   ${body.refresh_token}`);
-  console.log('\nCWS_EXTENSION_ID is the 32 letter id in your dashboard URL.\n');
+  console.log('\nCWS_EXTENSION_ID is the 32 letter id in your dashboard URL.');
+  console.log('CWS_PUBLISHER_ID is on the dashboard\'s Settings page, under Publisher.\n');
   process.exit(0);
 })();

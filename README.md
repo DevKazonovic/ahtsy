@@ -136,11 +136,12 @@ The version gate exists because the store rejects a re-upload of a version that 
 every push cannot be a release. A manual run from the Actions tab has a **force** option that deploys
 without a version change, for retrying a failed upload.
 
-Without the four `CWS_*` secrets the store steps are skipped with a warning, so the workflows are
-useful before any credentials exist.
+Without the five `CWS_*` secrets the store steps are skipped with a warning, so the workflows are
+useful before any credentials exist. The steps use version 2 of the Chrome Web Store API.
 
 | Secret | Where it comes from |
 | --- | --- |
+| `CWS_PUBLISHER_ID` | the publisher ID on the developer dashboard's **Settings** page, under **Publisher** |
 | `CWS_EXTENSION_ID` | the 32-letter id in the developer dashboard URL for the item |
 | `CWS_CLIENT_ID` | Google Cloud OAuth client, type **Desktop app**, project with the Chrome Web Store API enabled |
 | `CWS_CLIENT_SECRET` | same OAuth client |
@@ -155,9 +156,10 @@ the code and prints the refresh token. Two things decide whether it works:
 
 ## Behaviour
 
-- Runs on Etsy search result pages only: `/search`, locale prefixes such as `/de-en/search`, and
-  scoped searches such as `/search/home-and-living`. Category, market, shop and listing pages are
-  untouched, as is every non-Etsy site.
+- The filters and the promoted listings switch run on Etsy search result pages only: `/search`,
+  locale prefixes such as `/de-en/search`, and scoped searches such as `/search/home-and-living`. The
+  Export button runs only on your own shop's pages under `/your/shops/`, in the listing editor.
+  Category, market, shop and public listing pages are untouched, as is every non-Etsy site.
 - Filters are applied when a **new search term** appears. Change them on the results page and they
   stay changed until the next search.
 - Parameters already present in the URL are never overwritten.
@@ -186,9 +188,10 @@ bump the manifest version, `npm run verify`.
 ## Permissions
 
 `storage` for the settings and the per-tab memory, `webNavigation` plus host access to `*.etsy.com`
-to see search navigations. The content script is scoped to Etsy search paths only, never site-wide.
-It reads result cards to classify them, makes no network requests, and retains nothing. No data
-collection. See `store/PRIVACY.html`.
+to see search navigations. Two content scripts, each scoped by path, never site-wide: one on Etsy
+search paths reads result cards to classify them, and one on your own shop's pages under
+`/your/shops/` reads a listing's fields only when you click Export. Neither makes network requests or
+retains anything, and nothing leaves the browser. See `store/PRIVACY.md`.
 
 Match patterns are tested against the path **and** the query string, so `/search` alone never matches
 `/search?q=x`. Both forms are listed. `build` fails if a pattern reaches beyond Etsy search.

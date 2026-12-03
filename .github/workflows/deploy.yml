@@ -26,6 +26,7 @@ jobs:
       CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
       CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
       CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
       CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
 
     steps:
@@ -83,11 +84,11 @@ jobs:
           generate_release_notes: true
 
       - name: Store credentials missing
-        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID == ''
+        if: steps.version.outputs.deploy == 'true' && (env.CWS_CLIENT_ID == '' || env.CWS_PUBLISHER_ID == '')
         run: echo "::warning::CWS_* secrets are not set, skipping the store upload."
 
       - name: Get a store access token
-        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != ''
+        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != '' && env.CWS_PUBLISHER_ID != ''
         id: token
         run: |
           TOKEN=$(curl -sf -X POST https://oauth2.googleapis.com/token \
@@ -99,28 +100,41 @@ jobs:
           echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
 
       - name: Upload to the Chrome Web Store
-        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != ''
+        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != '' && env.CWS_PUBLISHER_ID != ''
         run: |
-          RESPONSE=$(curl -sf -X PUT \
-            -H "Authorization: Bearer ${{ steps.token.outputs.token }}" \
-            -H "x-goog-api-version: 2" \
+          API="https://chromewebstore.googleapis.com"
+          ITEM="publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID"
+          AUTH="Authorization: Bearer ${{ steps.token.outputs.token }}"
+          RESPONSE=$(curl -sS --fail-with-body -X POST -H "$AUTH" \
             -T "${{ steps.version.outputs.zip }}" \
-            "https://www.googleapis.com/upload/chromewebstore/v1.1/items/$CWS_EXTENSION_ID")
+            "$API/upload/v2/${ITEM}:upload") || { echo "::error::Upload failed: $RESPONSE"; exit 1; }
           echo "$RESPONSE"
           STATE=$(echo "$RESPONSE" | jq -r '.uploadState')
-          if [ "$STATE" != "SUCCESS" ]; then
-            echo "::error::Upload failed: $(echo "$RESPONSE" | jq -r '.itemError[]?.error_detail // .uploadState')"
+          for _ in $(seq 30); do
+            [ "$STATE" = "IN_PROGRESS" ] || [ "$STATE" = "UPLOAD_IN_PROGRESS" ] || break
+            sleep 10
+            STATUS=$(curl -sS --fail-with-body -H "$AUTH" "$API/v2/${ITEM}:fetchStatus") || { echo "::error::Status check failed: $STATUS"; exit 1; }
+            STATE=$(echo "$STATUS" | jq -r '.lastAsyncUploadState')
+          done
+          if [ "$STATE" != "SUCCEEDED" ]; then
+            echo "::error::Upload ended in state $STATE"
             exit 1
           fi
 
       - name: Submit for review
-        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != ''
+        if: steps.version.outputs.deploy == 'true' && env.CWS_CLIENT_ID != '' && env.CWS_PUBLISHER_ID != ''
         run: |
-          RESPONSE=$(curl -sf -X POST \
+          RESPONSE=$(curl -sS --fail-with-body -X POST \
             -H "Authorization: Bearer ${{ steps.token.outputs.token }}" \
-            -H "x-goog-api-version: 2" \
-            -H "Content-Length: 0" \
-            "https://www.googleapis.com/chromewebstore/v1.1/items/$CWS_EXTENSION_ID/publish")
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/${CWS_EXTENSION_ID}:publish") || { echo "::error::Submit failed: $RESPONSE"; exit 1; }
           echo "$RESPONSE"
-          echo "$RESPONSE" | jq -e '.status | index("OK") != null' > /dev/null
-          echo "::notice::${{ steps.version.outputs.version }} submitted for review"
+          STATE=$(echo "$RESPONSE" | jq -r '.state')
+          case "$STATE" in
+            PENDING_REVIEW|STAGED|PUBLISHED|PUBLISHED_TO_TESTERS)
+              echo "::notice::${{ steps.version.outputs.version }} submitted, store state $STATE" ;;
+            *)
+              echo "::error::Submit ended in state $STATE"
+              exit 1 ;;
+          esac
